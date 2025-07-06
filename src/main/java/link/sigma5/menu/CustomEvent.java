@@ -5,5 +5,5 @@ package link.sigma5.menu;
  * @param event defined in customValueEvent
  * @param value
  */
-public record CustomValueEvent(String event, String value) {
+public record CustomEvent(String event, String text, String value) {
 }

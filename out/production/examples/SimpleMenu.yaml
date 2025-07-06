@@ -20,7 +20,6 @@ items:
       - text: two
       - text: three
   - text: Sound Volume
-    valueEvent: volume
     persistence: Yes
     type: value
     default: 5
@@ -31,5 +30,7 @@ items:
     value: John Doe
     type: action
     persistence: Yes
+  - text: Custom text
+    textEvent: custom_text
   - text: Exit
     event : exit

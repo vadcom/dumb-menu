@@ -38,7 +38,7 @@ public class MenuLevelValue extends MenuLevel{
 
     @Override
     public String getValue() {
-        return customValueEvent==null?String.valueOf(intValue): listener.onCustomValueEvent(new CustomValueEvent(customValueEvent,String.valueOf(intValue)));
+        return valueEvent ==null?String.valueOf(intValue): listener.onValueEvent(new CustomEvent(valueEvent,text,String.valueOf(intValue)));
     }
 
     @Override

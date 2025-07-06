@@ -13,7 +13,8 @@ public class MenuLevel {
     String value; // By default it's menu option value
     String event; // By default it's menu text
     String leave; // By default it's menu text
-    String customValueEvent; // call this event to get custom text for the menu item
+    String valueEvent; // call this event to get custom text for the menu item
+    String textEvent; // call this event to get custom text for the menu item
     boolean persistence; // True if we need to save this value
     protected final MenuListener listener;
 
@@ -42,7 +43,8 @@ public class MenuLevel {
         this.value = valueString==null?"":valueString;
         String eventParam = (String) map.get("event");
         this.event = eventParam==null?this.text:eventParam;
-        this.customValueEvent = (String) map.get("valueEvent");
+        this.valueEvent = (String) map.get("valueEvent");
+        this.textEvent = (String) map.get("textEvent");
         this.leave = (String) map.get("leave");
         this.persistence = map.get("persistence")!=null? (Boolean) map.get("persistence"):false;
         Object active = map.get("active");
@@ -95,7 +97,7 @@ public class MenuLevel {
     }
 
     public String getText() {
-        return customValueEvent==null?text: listener.onCustomValueEvent(new CustomValueEvent(customValueEvent,text));
+        return textEvent ==null?text: listener.onTextEvent(new CustomEvent(textEvent,text,value));
     }
 
     public MenuItemView getItemView(boolean active) {
@@ -125,7 +127,7 @@ public class MenuLevel {
     }
 
     public String getValue() {
-        return customValueEvent==null?value: listener.onCustomValueEvent(new CustomValueEvent(customValueEvent,value));
+        return valueEvent ==null?value: listener.onValueEvent(new CustomEvent(valueEvent,text,value));
     }
 
     public void setValue(String value) {

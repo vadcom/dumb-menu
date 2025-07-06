@@ -51,9 +51,15 @@ public class SimpleMenu extends Frame implements MenuListener, KeyListener {
     }
 
     @Override
-    public String onCustomValueEvent(CustomValueEvent event) {
+    public String onValueEvent(CustomEvent event) {
         if (event.event().equals("three options")) return "Value is " + event.value();
         return event.value();
+    }
+
+    @Override
+    public String onTextEvent(CustomEvent event) {
+        if (event.event().equals("custom_text")) return "Modified Custom Text";
+        return event.text();
     }
 
     @Override
@@ -61,7 +67,7 @@ public class SimpleMenu extends Frame implements MenuListener, KeyListener {
         super.paint(g);
         g.setFont(font);
         menu.drawMenu(level -> {
-            int y = 100;
+            int y = 75;
             for (MenuItemView menuItemView : level.getItemsText()) {
                 g.setColor(menuItemView.active() ? Color.MAGENTA : Color.BLUE);
                 String text = menuItemView.value().isEmpty() ? menuItemView.text() : menuItemView.text() + " : " + menuItemView.value();

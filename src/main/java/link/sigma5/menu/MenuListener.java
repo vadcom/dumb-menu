@@ -6,7 +6,10 @@ package link.sigma5.menu;
  * */
 public interface MenuListener {
     void onEvent(MenuEvent event);
-    default String onCustomValueEvent(CustomValueEvent event){
+    default String onValueEvent(CustomEvent event){
         return event.value();
+    }
+    default String onTextEvent(CustomEvent event){
+        return event.text();
     }
 }
