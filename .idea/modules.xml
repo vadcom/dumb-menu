@@ -2,6 +2,9 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/DumbMenu.iml" filepath="$PROJECT_DIR$/.idea/modules/DumbMenu.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/DumbMenu.main.iml" filepath="$PROJECT_DIR$/.idea/modules/DumbMenu.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/DumbMenu.test.iml" filepath="$PROJECT_DIR$/.idea/modules/DumbMenu.test.iml" />
       <module fileurl="file://$PROJECT_DIR$/examples/examples.iml" filepath="$PROJECT_DIR$/examples/examples.iml" />
     </modules>
   </component>
