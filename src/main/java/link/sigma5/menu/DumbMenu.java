@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.function.Consumer;
+import java.util.Map;
 import java.util.prefs.Preferences;
 
 /**
@@ -22,7 +23,7 @@ public class DumbMenu {
     MenuListener listener;
     DrawMode drawMode = DrawMode.LastLevel;
 
-    private final Preferences prefs;
+    private final MenuStore store;
 
     /**
      * Create a new DumbMenu from a YAML file.
@@ -40,11 +41,25 @@ public class DumbMenu {
      * @param listener listener for menu events
      */
     public DumbMenu(Reader inStream, MenuListener listener, Preferences prefsPreferences) {
-        Yaml yaml = new Yaml();
-        this.mainLevel = MenuLevel.create(yaml.load(inStream), listener);
+        this(loadYaml(inStream), listener, MenuStore.of(prefsPreferences));
+    }
+
+    /**
+     * Create a new DumbMenu from an already parsed menu description.
+     * @param root menu description (the map a YAML file would parse to)
+     * @param listener listener for menu events
+     * @param store where persisted option values are kept
+     */
+    public DumbMenu(Map<String, Object> root, MenuListener listener, MenuStore store) {
+        this.mainLevel = MenuLevel.create(root, listener);
         this.listener = listener;
-        this.prefs = prefsPreferences;
+        this.store = store;
         levels.addFirst(mainLevel);
+    }
+
+    /** Parses the YAML menu description. */
+    private static Map<String, Object> loadYaml(Reader inStream) {
+        return new Yaml().load(inStream);
     }
 
     public void init() {
@@ -55,7 +70,7 @@ public class DumbMenu {
         for (MenuLevel item : menuLevel.getItems()) {
             if (item.isSelectable()) {
                 if (item.isPersistence()) {
-                    item.setParam(prefs.get(item.event, item.getParam()));
+                    item.setParam(store.get(item.event, item.getParam()));
                 }
                 listener.onEvent(new MenuEvent(item.event, item.getParam(), item));
             } else if (MenuType.submenu.equals(item.type)) {
@@ -80,7 +95,7 @@ public class DumbMenu {
                     }
                     case option, value -> {
                         activeItem.next();
-                        prefs.put(activeItem.event, activeItem.getParam());
+                        store.put(activeItem.event, activeItem.getParam());
                         listener.onEvent(new MenuEvent(activeItem.event, activeItem.getParam(),activeItem));
                     }
                 }
@@ -96,14 +111,14 @@ public class DumbMenu {
             case ScrollNext -> {
                 if (activeItem.type.equals(MenuType.option) || activeItem.type.equals(MenuType.value)) {
                     activeItem.next();
-                    prefs.put(activeItem.event, activeItem.getParam());
+                    store.put(activeItem.event, activeItem.getParam());
                     listener.onEvent(new MenuEvent(activeItem.event, activeItem.getParam(),activeItem));
                 }
             }
             case ScrollPrevious -> {
                 if (activeItem.type.equals(MenuType.option) || activeItem.type.equals(MenuType.value)) {
                     activeItem.previous();
-                    prefs.put(activeItem.event, activeItem.getParam());
+                    store.put(activeItem.event, activeItem.getParam());
                     listener.onEvent(new MenuEvent(activeItem.event, activeItem.getParam(),activeItem));
                 }
             }
