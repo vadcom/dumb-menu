@@ -50,6 +50,15 @@ dependencies {
 publishing {
 
         repositories {
+            // GitHub Packages: used by the "Gradle Package" workflow when a release is created
+            maven {
+                name = 'GitHubPackages'
+                url = 'https://maven.pkg.github.com/vadcom/dumb-menu'
+                credentials {
+                    username = System.getenv('USERNAME')
+                    password = System.getenv('TOKEN')
+                }
+            }
             maven {
                 name = 'sonatype'
                 url = version.endsWith('SNAPSHOT') ?
