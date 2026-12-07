@@ -59,7 +59,6 @@ publishing {
                     username = project.findProperty('ossrhUsername') ?: System.getenv('OSSRH_USERNAME')
                     password = project.findProperty('ossrhPassword') ?: System.getenv('OSSRH_PASSWORD')
                     println "Using username for publishing: $username"
-                    println "Using pass for publishing: $password"
                 }
             }
         }
