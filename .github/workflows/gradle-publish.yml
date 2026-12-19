@@ -2,7 +2,7 @@
 # They are provided by a third-party and are governed by
 # separate terms of service, privacy policy, and support
 # documentation.
-# This workflow will build a package using Gradle and then publish it to GitHub packages when a release is created
+# This workflow will build a package using Gradle and then publish it to Maven Central and GitHub Packages when a release is created
 # For more information see: https://github.com/actions/setup-java/blob/main/docs/advanced-usage.md#Publishing-using-gradle
 
 name: Gradle Package
@@ -36,9 +36,24 @@ jobs:
     - name: Build with Gradle
       run: ./gradlew build
 
+    # Uploads the signed artifacts to the Sonatype Central Portal and releases them to Maven Central.
+    # A released version is permanent, and Central rejects a version that already exists, so bump
+    # `version` in build.gradle before creating the release. Required repository secrets:
+    #   MAVEN_CENTRAL_USERNAME / MAVEN_CENTRAL_PASSWORD - Central Portal user token
+    #   SIGNING_KEY / SIGNING_KEY_PASSWORD              - ASCII-armored GPG private key and its passphrase
+    - name: Publish to Maven Central
+      run: ./gradlew publishAndReleaseToMavenCentral
+      env:
+        ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+        ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+        ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+        ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+
+    # Runs even if the Maven Central step failed, so one registry does not block the other.
     # The USERNAME and TOKEN need to correspond to the credentials environment variables used in
     # the publishing section of your build.gradle
     - name: Publish to GitHub Packages
+      if: ${{ !cancelled() }}
       run: ./gradlew publishAllPublicationsToGitHubPackagesRepository
       env:
         USERNAME: ${{ github.actor }}
