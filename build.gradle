@@ -1,7 +1,7 @@
 plugins {
     id 'java'
     id 'maven-publish'
-    id 'signing'
+    id 'com.vanniktech.maven.publish' version '0.37.0'
 }
 
 group 'link.sigma5'
@@ -16,8 +16,6 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
     }
-    withJavadocJar()
-    withSourcesJar()
 }
 
 /*
@@ -48,53 +46,64 @@ dependencies {
 }
 
 publishing {
-
-        repositories {
-            // GitHub Packages: used by the "Gradle Package" workflow when a release is created
-            maven {
-                name = 'GitHubPackages'
-                url = 'https://maven.pkg.github.com/vadcom/dumb-menu'
-                credentials {
-                    username = System.getenv('USERNAME')
-                    password = System.getenv('TOKEN')
-                }
-            }
-            maven {
-                name = 'sonatype'
-                url = version.endsWith('SNAPSHOT') ?
-                        'https://s01.oss.sonatype.org/content/repositories/snapshots/' :
-                        'https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/'
-                credentials {
-                    username = project.findProperty('ossrhUsername') ?: System.getenv('OSSRH_USERNAME')
-                    password = project.findProperty('ossrhPassword') ?: System.getenv('OSSRH_PASSWORD')
-                    println "Using username for publishing: $username"
-                }
+    repositories {
+        // GitHub Packages: used by the "Gradle Package" workflow when a release is created
+        maven {
+            name = 'GitHubPackages'
+            url = 'https://maven.pkg.github.com/vadcom/dumb-menu'
+            credentials {
+                username = System.getenv('USERNAME')
+                password = System.getenv('TOKEN')
             }
         }
+    }
+}
 
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-            artifactId = 'dumb-menu'
-            pom {
-                name = 'Dumb menu'
-                description = 'Library for creating a menu'
-                url ='https://github.com/vadcom/dumb-menu'
-                licenses {
-                    license {
-                        name = 'The Apache License, Version 2.0'
-                        url = 'http://www.apache.org/licenses/LICENSE-2.0.txt'
-                    }
-                }
-                developers {
-                    developer {
-                        id = 'vadcom'
-                        name = 'Vadim Dubina'
-                        email = 'vadcomys@gmail.com'
-                    }
-                }
+/*
+ * Maven Central publishing through the Central Portal (central.sonatype.com);
+ * OSSRH (s01.oss.sonatype.org) was shut down in June 2025. The plugin creates
+ * the publication with sources and javadoc jars.
+ *
+ *   ./gradlew publishToMavenCentral            upload, then release it in the Portal UI
+ *   ./gradlew publishAndReleaseToMavenCentral  upload and release in one go
+ *
+ * Credentials are Gradle properties (~/.gradle/gradle.properties, or
+ * ORG_GRADLE_PROJECT_<name> environment variables): mavenCentralUsername and
+ * mavenCentralPassword (a Portal user token), signingInMemoryKey and
+ * signingInMemoryKeyPassword (the ASCII-armored GPG private key).
+ */
+mavenPublishing {
+    publishToMavenCentral()
 
+    // Central requires signatures; GitHub Packages and mavenLocal do not, so
+    // sign only when a key is supplied.
+    if (providers.gradleProperty('signingInMemoryKey').isPresent()) {
+        signAllPublications()
+    }
+
+    coordinates(project.group.toString(), 'dumb-menu', project.version.toString())
+
+    pom {
+        name = 'Dumb menu'
+        description = 'Library for creating a menu'
+        url = 'https://github.com/vadcom/dumb-menu'
+        licenses {
+            license {
+                name = 'The Apache License, Version 2.0'
+                url = 'http://www.apache.org/licenses/LICENSE-2.0.txt'
             }
+        }
+        developers {
+            developer {
+                id = 'vadcom'
+                name = 'Vadim Dubina'
+                email = 'vadcomys@gmail.com'
+            }
+        }
+        scm {
+            url = 'https://github.com/vadcom/dumb-menu'
+            connection = 'scm:git:https://github.com/vadcom/dumb-menu.git'
+            developerConnection = 'scm:git:ssh://git@github.com/vadcom/dumb-menu.git'
         }
     }
 }
