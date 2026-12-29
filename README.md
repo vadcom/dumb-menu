@@ -19,7 +19,7 @@ Maven:
 Gradle:
 
 ```groovy
-implementation 'link.sigma5:dumb-menu:1.4.0'
+implementation 'link.sigma5:dumb-menu:1.5.0'
 ```
 
 ## Yaml file format
@@ -53,6 +53,55 @@ Set persistence to Yes to save option or value.
 ```yaml
 persistence: Yes
 ```
+
+### Your own fields on an item
+
+Since 1.5.0 an item can carry fields of your application in a `data` block.
+The menu does not read them: it keeps them as written and hands them back with the item.
+
+```yaml
+items:
+  - text: Hopscotch
+    event: pickSet
+    data:
+      set: warp
+      icon: pad
+      stars: 3
+```
+
+The item comes with every callback, so the fields are at hand where you need them:
+
+```java
+    @Override
+    public void onEvent(MenuEvent event) {
+        // the item that was selected
+        event.data("set").ifPresent(this::playLevelSet);
+    }
+
+    @Override
+    public String onValueEvent(CustomEvent event) {
+        // the item whose value is about to be shown
+        return event.data("stars").map(stars -> stars + " stars").orElse(event.value());
+    }
+```
+
+```java
+    menu.drawMenu(level -> {
+        for (MenuItemView item : level.getItemsText()) {
+            // the item being drawn
+            drawRow(item.data("icon").orElse("none"), item.text(), item.value());
+        }
+    });
+```
+
+`data(name)` gives a field as text (a number or a boolean as it is written) and is empty when the item has no such field.
+A field that is a list or a nested block is read from `getData()`, the whole block as a map.
+
+The menu can also be read without waiting for an event: `menu.getRoot()` is its top level,
+and `getItems()` of a level are its items, each with `getText()`, `getEvent()` and `getData()`.
+
+Put your fields in `data` and nowhere else: keys of an item that the library does not know are ignored today,
+but a later version may give them a meaning or refuse them.
 
 ## Usage
 

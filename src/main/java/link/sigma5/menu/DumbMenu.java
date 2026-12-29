@@ -134,6 +134,17 @@ public class DumbMenu {
         }
     }
 
+    /**
+     * The top of the menu, whatever level is open now. Its {@link MenuLevel#getItems()}
+     * lead to every item, so an application can read the menu it was given: for
+     * example the fields it put into the items' "data" blocks.
+     *
+     * @return the root level of the menu
+     */
+    public MenuLevel getRoot() {
+        return mainLevel;
+    }
+
     public MenuLevel getCurrentLevel() {
         return levels.peek();
     }

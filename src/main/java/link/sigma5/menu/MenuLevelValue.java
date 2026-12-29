@@ -33,12 +33,12 @@ public class MenuLevelValue extends MenuLevel{
 
     @Override
     public MenuItemView getItemView(boolean active) {
-        return new MenuItemView(active,getText(),getValue());
+        return new MenuItemView(active,getText(),getValue(),this);
     }
 
     @Override
     public String getValue() {
-        return valueEvent ==null?String.valueOf(intValue): listener.onValueEvent(new CustomEvent(valueEvent,text,String.valueOf(intValue)));
+        return valueEvent ==null?String.valueOf(intValue): listener.onValueEvent(new CustomEvent(valueEvent,text,String.valueOf(intValue),this));
     }
 
     @Override

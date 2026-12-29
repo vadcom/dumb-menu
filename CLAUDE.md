@@ -32,7 +32,8 @@ All source is in `link.sigma5.menu`. Flow: **YAML → `MenuLevel` tree → `Dumb
 - **`MenuLevelValue`** — subclass for `type: value`; replaces option-cycling with a clamped integer range (`from`/`to`/`default`).
 - **`MenuType`** (enum) — `action` (fires an event), `submenu` (pushes a level), `option` (cycle string choices), `value` (numeric range), `custom`. `option` and `value` are the "selectable" types that get persisted.
 - **`MenuListener`** — the interface the app implements. `onEvent(MenuEvent)` receives all selections/activations. The two `default` callbacks `onTextEvent`/`onValueEvent` let the app override an item's displayed text/value at draw time (driven by `textEvent`/`valueEvent` keys in YAML, delivered as a `CustomEvent`).
-- **Records** — `MenuEvent` (event name + param + originating level), `CustomEvent`, `MenuItemView` (the render-ready `{active, text, value}` triple), `MenuAction` / `MenuType` enums.
+- **Records** — `MenuEvent` (event name + param + originating level), `CustomEvent` (event + the item's text and value + the item), `MenuItemView` (the render-ready `{active, text, value}` plus the item), `MenuAction` / `MenuType` enums. All three have `data(name)`, a null-safe shortcut to the item's `data` block; `CustomEvent` and `MenuItemView` keep their three-argument constructors (item `null`) for callers written before 1.5.0.
+- **Item data** — an item's `data` block holds the application's own fields. `MenuLevel` keeps it as written (`getData()`, unmodifiable; `data(name)` gives a scalar field as text) and never reads it. `DumbMenu.getRoot()` with `MenuLevel.getItems()` / `getEvent()` lets the application walk the tree.
 
 ### How a consumer integrates
 1. Implement `MenuListener`.
@@ -43,7 +44,7 @@ All source is in `link.sigma5.menu`. Flow: **YAML → `MenuLevel` tree → `Dumb
 
 ## YAML menu format
 
-Top-level keys: `text`, `value` (shown after text), `leave` (event fired on `Back`), `type`, `items`. Per-item keys: `text`, `event` (defaults to `text` if omitted), `type`, `value`, `textEvent`, `valueEvent`, `persistence: Yes`. `value` types add `from`/`to`/`default`. Set `persistence: Yes` to save an option/value selection across runs via `Preferences` (keyed by the item's `event`). See `examples/resource/SimpleMenu.yaml` and `README.md` for a worked example.
+Top-level keys: `text`, `value` (shown after text), `leave` (event fired on `Back`), `type`, `items`. Per-item keys: `text`, `event` (defaults to `text` if omitted), `type`, `value`, `textEvent`, `valueEvent`, `persistence: Yes`, `data` (a block of the application's own fields; a `data` that is not a block is refused with an `IllegalArgumentException` naming the item). Other unknown keys are ignored. `value` types add `from`/`to`/`default`. Set `persistence: Yes` to save an option/value selection across runs via `Preferences` (keyed by the item's `event`). See `examples/resource/SimpleMenu.yaml` and `README.md` for a worked example.
 
 ## Persistence
 
