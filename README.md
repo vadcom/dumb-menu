@@ -12,7 +12,7 @@ Maven:
 <dependency>
     <groupId>link.sigma5</groupId>
     <artifactId>dumb-menu</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
 </dependency>
 ```
 
